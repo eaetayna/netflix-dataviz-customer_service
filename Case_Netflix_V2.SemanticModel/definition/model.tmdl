@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["f_Call Center Data","d_Capacity_Plan_to_Skills","f_Skill Data","t_Calendar","d_ChannelSkill"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'f_Call Center Data'
+ref table DateTableTemplate_a67f305d-745d-467d-b0e4-979dc4f88980
+ref table d_Capacity_Plan_to_Skills
+ref table 'f_Skill Data'
+ref table t_Calendar
+ref table LocalDateTable_fb129a2f-0f5a-48d6-919a-db10f3521f37
+ref table LocalDateTable_4398f36b-12b9-4067-90f0-c6823f90e505
+ref table LocalDateTable_c1e0b38e-4bd1-405f-a3de-b468a2353eea
+ref table d_ChannelSkill
+ref table Measures_Table
+
+ref cultureInfo en-US
+

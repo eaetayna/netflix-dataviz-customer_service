@@ -1,0 +1,99 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 6.7270161848437056,
+            "y": 205.6266150240574
+          },
+          "nodeIndex": "t_Calendar",
+          "nodeLineageTag": "a14bd9f2-2a4a-408a-bd50-e83ad979a43c",
+          "size": {
+            "height": 389.69354913124823,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 337.72741273189132,
+            "y": 0
+          },
+          "nodeIndex": "f_Skill Data",
+          "nodeLineageTag": "6fd9ca65-b6b0-4d12-b653-d0c4dac7a271",
+          "size": {
+            "height": 402.02641213679482,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 603.53326878007181,
+            "y": 0
+          },
+          "nodeIndex": "f_Call Center Data",
+          "nodeLineageTag": "d0d93266-955c-4ea3-80b6-dc6f5c4b819e",
+          "size": {
+            "height": 270.63366994085794,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 436.0461659038366,
+            "y": 551.9656377350442
+          },
+          "nodeIndex": "d_ChannelSkill",
+          "nodeLineageTag": "d4dce487-5e40-4bf7-981a-6afb0c06e06b",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 868.47338958968146,
+            "y": 265.83971964882352
+          },
+          "nodeIndex": "d_Capacity_Plan_to_Skills",
+          "nodeLineageTag": "ae17cd19-87e0-48e4-b69d-ac4987d47c17",
+          "size": {
+            "height": 182.9372988428895,
+            "width": 376.38850924585654
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1288.1348826506942,
+            "y": 248.4828188675221
+          },
+          "nodeIndex": "Measures_Table",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 89.192590520569482,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

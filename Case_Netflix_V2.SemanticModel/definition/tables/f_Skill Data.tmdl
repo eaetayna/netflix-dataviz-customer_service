@@ -1,0 +1,263 @@
+table 'f_Skill Data'
+	lineageTag: 6fd9ca65-b6b0-4d12-b653-d0c4dac7a271
+
+	column Skill
+		dataType: string
+		lineageTag: 4f97dc7a-0357-4cf7-af3a-133b797793ac
+		summarizeBy: none
+		sourceColumn: Skill
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skill ID'
+		dataType: string
+		lineageTag: cf829e9b-9348-4dff-af63-fe02be01c186
+		summarizeBy: none
+		sourceColumn: Skill ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skill ID_STD'
+		dataType: string
+		lineageTag: 80dc7fa6-0874-4a1d-8148-b893faadcafe
+		summarizeBy: none
+		sourceColumn: Skill ID_STD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Language
+		dataType: string
+		lineageTag: de4200ba-4e76-4e08-aa07-bccfb1f61b78
+		summarizeBy: none
+		sourceColumn: Language
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Call Center'
+		dataType: string
+		lineageTag: 18c3c84e-f3d8-4420-a41b-e2cec84345c1
+		summarizeBy: none
+		sourceColumn: Call Center
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UTC Week (Sun-Sat)'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b03114d8-3299-4d54-8b78-85c47b5d8cdd
+		summarizeBy: none
+		sourceColumn: UTC Week (Sun-Sat)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column '[# Contacts at BPO Skill]'
+		dataType: int64
+		formatString: 0
+		lineageTag: dd2fd994-3dbc-4762-9f88-8ceb08f059be
+		summarizeBy: sum
+		sourceColumn: [# Contacts at BPO Skill]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '[# Contacts Answered]'
+		dataType: int64
+		formatString: 0
+		lineageTag: 40109b3e-68e5-4797-b3f2-0dcfe40ab880
+		summarizeBy: sum
+		sourceColumn: [# Contacts Answered]
+
+		annotation SummarizationSetBy = Automatic
+
+	column AHT
+		dataType: double
+		lineageTag: 08f55a9c-8c25-48ef-b071-20212eb4e8e5
+		summarizeBy: sum
+		sourceColumn: AHT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '[RCR %]'
+		dataType: double
+		lineageTag: e9d83348-2eb0-4d9e-bd54-f311270abab7
+		summarizeBy: sum
+		sourceColumn: [RCR %]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '[ASA Secs]'
+		dataType: int64
+		formatString: 0
+		lineageTag: 646ff954-68ad-4634-9b78-02324eff2e22
+		summarizeBy: sum
+		sourceColumn: [ASA Secs]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Answered Flag'
+		dataType: string
+		lineageTag: a9984fdd-f762-4270-822f-05c4c4f0a112
+		summarizeBy: none
+		sourceColumn: Answered Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel_ID_STD
+		dataType: string
+		lineageTag: dfea0550-0367-4ab5-a267-9f51e1e1af64
+		summarizeBy: none
+		sourceColumn: Channel_ID_STD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'f_Skill Data' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Temp\Downloads\CS Data Analyst.xlsx"), null, true),
+				    #"Skill Data_Sheet" = Source{[Item="Skill Data",Kind="Sheet"]}[Data],
+				
+				    // 1. Promoted headers
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Skill Data_Sheet", [PromoteAllScalars=true]),
+				
+				    // 2. Standardized column data types
+				    #"Changed Type" =
+				        Table.TransformColumnTypes(
+				            #"Promoted Headers",
+				            {
+				                {"Skill", type text},
+				                {"Skill ID", type text},
+				                {"Language", type text},
+				                {"Call Center", type text},
+				                {"UTC Week (Sun-Sat)", type date},
+				                {"[# Contacts at BPO Skill]", Int64.Type},
+				                {"[# Contacts Answered]", Int64.Type},
+				                {"AHT", type number},
+				                {"[RCR %]", type number},
+				                {"[ASA Secs]", Int64.Type}
+				            }
+				        ),
+				
+				    // 3. Normalized Skill ID
+				    #"Uppercased Skill ID" =
+				        Table.TransformColumns(
+				            #"Changed Type",
+				            {{"Skill ID", Text.Upper, type text}}
+				        ),
+				
+				    // 4. Created standardized Skill ID (Language + Region → ISO alpha-3)
+				    #"Added Skill ID Standard" =
+				        Table.AddColumn(
+				            #"Uppercased Skill ID",
+				            "Skill ID_STD",
+				            each
+				                let
+				                    v = Text.Upper(Text.Trim([Skill ID])),
+				                    regionFromEN = Text.AfterDelimiter(v, "EN_")
+				                in
+				                    if v = "JA" or v = "JA_JP" then "JA_JPN"
+				                    else if v = "KO" or v = "KO_KR" then "KO_KOR"
+				                    else if v = "MS_MY" then "MS_MYS"
+				                    else if v = "LA_EN" or v = "EN_LATAM" then "EN_LAT"
+				                    else if Text.EndsWith(v, "_EN") then
+				                        "EN_" &
+				                        (
+				                            if Text.BeforeDelimiter(v, "_EN") = "US" then "USA"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "GB" then "GBR"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "CA" then "CAN"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "INDIA" then "IND"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "ASIA" then "ASI"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "LATAM" then "LAT"
+				                            else Text.BeforeDelimiter(v, "_EN")
+				                        )
+				                    else if Text.StartsWith(v, "EN_") then
+				                        "EN_" &
+				                        (
+				                            if regionFromEN = "US" then "USA"
+				                            else if regionFromEN = "GB" then "GBR"
+				                            else if regionFromEN = "CA" then "CAN"
+				                            else if regionFromEN = "INDIA" then "IND"
+				                            else if regionFromEN = "ASIA" then "ASI"
+				                            else if regionFromEN = "LATAM" then "LAT"
+				                            else regionFromEN
+				                        )
+				                    else v,
+				            type text
+				        ),
+				
+				    // 5. Reordered columns
+				    #"Reordered Columns" =
+				        Table.ReorderColumns(
+				            #"Added Skill ID Standard",
+				            {
+				                "Skill",
+				                "Skill ID",
+				                "Skill ID_STD",
+				                "Language",
+				                "Call Center",
+				                "UTC Week (Sun-Sat)",
+				                "[# Contacts at BPO Skill]",
+				                "[# Contacts Answered]",
+				                "AHT",
+				                "[RCR %]",
+				                "[ASA Secs]"
+				            }
+				        ),
+				
+				    // 6. Ensured correct typing for standardized Skill ID
+				    #"Typed Skill ID Standard" =
+				        Table.TransformColumnTypes(
+				            #"Reordered Columns",
+				            {{"Skill ID_STD", type text}}
+				        ),
+				
+				    // 7. Flagged records with answered contacts
+				    #"Added Answered Flag" =
+				        Table.AddColumn(
+				            #"Typed Skill ID Standard",
+				            "Answered Flag",
+				            each if [#"[# Contacts Answered]"] > 0 then "Answered" else "No Answered",
+				            type text
+				        ),
+				
+				    // 8. Created Channel_ID_STD (Chat/Voice + Skill ID_STD)
+				    #"Added Channel ID STD" =
+				        Table.AddColumn(
+				            #"Added Answered Flag",
+				            "Channel_ID_STD",
+				            each Text.Trim(Text.BeforeDelimiter([Skill], "|")) & " | " & [Skill ID_STD],
+				            type text
+				        ),
+				
+				    // 9. Final column order (optional but keeps the table tidy)
+				    #"Final Column Order" =
+				        Table.ReorderColumns(
+				            #"Added Channel ID STD",
+				            {
+				                "Skill",
+				                "Skill ID",
+				                "Skill ID_STD",
+				                "Channel_ID_STD",
+				                "Language",
+				                "Call Center",
+				                "UTC Week (Sun-Sat)",
+				                "[# Contacts at BPO Skill]",
+				                "[# Contacts Answered]",
+				                "AHT",
+				                "[RCR %]",
+				                "[ASA Secs]",
+				                "Answered Flag"
+				            }
+				        )
+				in
+				    #"Final Column Order"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+relationship 9c066341-76d4-4234-ba7d-37d136d807ef
+	joinOnDateBehavior: datePartOnly
+	fromColumn: t_Calendar.Date
+	toColumn: LocalDateTable_fb129a2f-0f5a-48d6-919a-db10f3521f37.Date
+
+relationship e93328d5-a533-4e2b-bc7e-b56232f40ab8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: t_Calendar.Year-Month
+	toColumn: LocalDateTable_4398f36b-12b9-4067-90f0-c6823f90e505.Date
+
+relationship 6af9a901-7825-4700-aba3-b124a34dcc00
+	joinOnDateBehavior: datePartOnly
+	fromColumn: t_Calendar.'Week Start Date'
+	toColumn: LocalDateTable_c1e0b38e-4bd1-405f-a3de-b468a2353eea.Date
+
+relationship d46fd0ae-cd7d-c8f4-075a-3b4a19ccc85c
+	fromColumn: 'f_Skill Data'.'UTC Week (Sun-Sat)'
+	toColumn: t_Calendar.Date
+
+relationship 69b0fb4a-ded7-6fb2-87e0-2703d3a43b47
+	fromColumn: 'f_Call Center Data'.'Month, Day, Year of UTC Week (Sun-Sat)'
+	toColumn: t_Calendar.Date
+
+relationship AutoDetected_4100b902-b940-422e-8d25-21a9a3ebe8dd
+	fromColumn: d_Capacity_Plan_to_Skills.Channel_ID_STD
+	toColumn: d_ChannelSkill.Channel_ID_STD
+
+relationship AutoDetected_f9f1f288-60f7-4de4-8aea-3e6a8591bf03
+	fromColumn: 'f_Skill Data'.Channel_ID_STD
+	toColumn: d_ChannelSkill.Channel_ID_STD
+

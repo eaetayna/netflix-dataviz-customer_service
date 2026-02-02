@@ -1,0 +1,20 @@
+table Measures_Table
+	lineageTag: 1d7d2aa5-0958-4950-b27f-b1a4adc1a7a2
+
+	column Column
+		formatString: 0
+		lineageTag: 29a39124-27d0-4239-91f7-a39ae0de887b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures_Table = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 9952236f197547518b6476a983cf6b74
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

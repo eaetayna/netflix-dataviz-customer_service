@@ -1,0 +1,141 @@
+table 'f_Call Center Data'
+	lineageTag: d0d93266-955c-4ea3-80b6-dc6f5c4b819e
+
+	column 'Capacity Plan'
+		dataType: string
+		lineageTag: 0d91ea59-fb93-4d9b-9f56-626a5e7e5359
+		summarizeBy: none
+		sourceColumn: Capacity Plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month, Day, Year of UTC Week (Sun-Sat)'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 55de1afa-7a9c-417e-bd40-707da5c6521d
+		summarizeBy: none
+		sourceColumn: Month, Day, Year of UTC Week (Sun-Sat)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Call Center'
+		dataType: string
+		lineageTag: 19ccb8e8-742e-4a5d-ab79-689489d4aaf5
+		summarizeBy: none
+		sourceColumn: Call Center
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Occupancy %'
+		dataType: double
+		lineageTag: 4c481e96-9aa8-45ad-b9ea-6475a7a420d9
+		summarizeBy: sum
+		sourceColumn: Occupancy %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Utilization %'
+		dataType: double
+		lineageTag: 56fa8af9-2a26-4ee1-b8fe-db27bac1af80
+		summarizeBy: sum
+		sourceColumn: Utilization %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Channel_ID_STD_List
+		dataType: string
+		lineageTag: f72c65b3-af2e-4416-b7e1-baac71f048ad
+		summarizeBy: none
+		sourceColumn: Channel_ID_STD_List
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'f_Call Center Data' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Temp\Downloads\CS Data Analyst.xlsx"), null, true),
+				    #"Call Center Data_Sheet" = Source{[Item="Call Center Data",Kind="Sheet"]}[Data],
+				
+				    // 1. Promoted headers
+				    #"Promoted Headers" =
+				        Table.PromoteHeaders(#"Call Center Data_Sheet", [PromoteAllScalars=true]),
+				
+				    // 2. Standardized column types
+				    #"Changed Type" =
+				        Table.TransformColumnTypes(
+				            #"Promoted Headers",
+				            {
+				                {"Capacity Plan", type text},
+				                {"Month, Day, Year of UTC Week (Sun-Sat)", type date},
+				                {"Call Center", type text},
+				                {"Occupancy %", type number},
+				                {"Utilization %", type number},
+				                {"Column6", type any},
+				                {"Column7", type any},
+				                {"Column8", type any}
+				            }
+				        ),
+				
+				    // 3. Removed unused columns
+				    #"Removed Columns" =
+				        Table.RemoveColumns(#"Changed Type", {"Column6", "Column7", "Column8"}),
+				
+				    // 4. Removed blank rows
+				    #"Removed Blank Rows" =
+				        Table.SelectRows(
+				            #"Removed Columns",
+				            each not List.IsEmpty(
+				                List.RemoveMatchingItems(Record.FieldValues(_), {"", null})
+				            )
+				        ),
+				
+				    // 5. Built Capacity Plan → Channel_ID_STD list lookup
+				    #"Capacity Plan Lookup" =
+				        Table.Group(
+				            d_Capacity_Plan_to_Skills,
+				            {"Capacity Plan"},
+				            {
+				                {
+				                    "Channel_ID_STD_List",
+				                    each Text.Combine(
+				                        List.Sort(List.Distinct([Channel_ID_STD])),
+				                        ", "
+				                    ),
+				                    type text
+				                }
+				            }
+				        ),
+				
+				    // 6. Merged lookup into Call Center Data
+				    #"Merged Lookup" =
+				        Table.NestedJoin(
+				            #"Removed Blank Rows",
+				            {"Capacity Plan"},
+				            #"Capacity Plan Lookup",
+				            {"Capacity Plan"},
+				            "Lookup",
+				            JoinKind.LeftOuter
+				        ),
+				
+				    // 7. Expanded lookup column
+				    #"Expanded Lookup" =
+				        Table.ExpandTableColumn(
+				            #"Merged Lookup",
+				            "Lookup",
+				            {"Channel_ID_STD_List"},
+				            {"Channel_ID_STD_List"}
+				        )
+				in
+				    #"Expanded Lookup"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

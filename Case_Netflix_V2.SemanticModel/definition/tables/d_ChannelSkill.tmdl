@@ -1,0 +1,25 @@
+table d_ChannelSkill
+	lineageTag: d4dce487-5e40-4bf7-981a-6afb0c06e06b
+
+	column Channel_ID_STD
+		dataType: string
+		lineageTag: e9a7468b-4311-482a-8452-f2c96092dacc
+		summarizeBy: none
+		sourceColumn: Channel_ID_STD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_ChannelSkill = m
+		mode: import
+		source =
+				let
+				    Source = #"f_Skill Data",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Skill", "Skill ID", "Skill ID_STD", "Language", "Call Center", "UTC Week (Sun-Sat)", "[# Contacts at BPO Skill]", "[# Contacts Answered]", "AHT", "[RCR %]", "[ASA Secs]", "Answered Flag"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

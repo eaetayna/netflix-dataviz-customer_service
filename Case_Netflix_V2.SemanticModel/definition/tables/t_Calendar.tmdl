@@ -1,0 +1,142 @@
+table t_Calendar
+	lineageTag: a14bd9f2-2a4a-408a-bd50-e83ad979a43c
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d2db0e6c-f468-4e07-9ee2-a410896102b4
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 9c066341-76d4-4234-ba7d-37d136d807ef
+			defaultHierarchy: LocalDateTable_fb129a2f-0f5a-48d6-919a-db10f3521f37.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 59fd3a8a-bd7c-40b5-ae06-f31c0c24ed76
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: f32197d9-a048-47ce-b549-839881703da3
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 7d4c8122-8021-4701-aa5b-5b31c152e4c4
+		summarizeBy: none
+		sourceColumn: Month Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b7cbd02a-f67b-4c17-9c0d-029e04d668f9
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+		variation Variation
+			isDefault
+			relationship: e93328d5-a533-4e2b-bc7e-b56232f40ab8
+			defaultHierarchy: LocalDateTable_4398f36b-12b9-4067-90f0-c6823f90e505.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Quarter
+		dataType: string
+		lineageTag: bf80ac98-c83c-4bcc-a8c9-9d256959b98f
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semester
+		dataType: string
+		lineageTag: 8f1f9bdb-1712-4a3b-a50d-b7d2d124f27e
+		summarizeBy: none
+		sourceColumn: Semester
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ee4f69f-e42c-4618-967d-b1bd0cc3c6eb
+		summarizeBy: sum
+		sourceColumn: Week Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Start Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 10cf3c82-86e4-4d44-a437-25be07de850f
+		summarizeBy: none
+		sourceColumn: Week Start Date
+
+		variation Variation
+			isDefault
+			relationship: 6af9a901-7825-4700-aba3-b124a34dcc00
+			defaultHierarchy: LocalDateTable_c1e0b38e-4bd1-405f-a3de-b468a2353eea.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d47f7ee-db0d-454e-a34f-25a41058b0ac
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 193c6a08-e295-4426-b889-370304fef75a
+		summarizeBy: none
+		sourceColumn: Day Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		dataType: string
+		lineageTag: 7265eb08-53d9-4566-a3dc-36065624dcb0
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition t_Calendar = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Temp\Downloads\t_calendar.xlsx"), null, true),
+				    Calendar_Sheet = Source{[Item="Calendar",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Calendar_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"Year", Int64.Type}, {"Month Number", Int64.Type}, {"Month Name", type text}, {"Year-Month", type date}, {"Quarter", type text}, {"Semester", type text}, {"Week Number", Int64.Type}, {"Week Start Date", type date}, {"Day", Int64.Type}, {"Day Name", type text}, {"Is Weekend", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

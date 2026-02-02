@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Case_Netflix_V2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b8766730-59a4-4c88-8b2c-b401c2078635"
+  }
+}

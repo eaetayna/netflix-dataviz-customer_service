@@ -1,0 +1,147 @@
+table d_Capacity_Plan_to_Skills
+	lineageTag: ae17cd19-87e0-48e4-b69d-ac4987d47c17
+
+	column 'Capacity Plan'
+		dataType: string
+		lineageTag: d94ddd7b-f581-46e9-b146-d1864ae53fd2
+		summarizeBy: none
+		sourceColumn: Capacity Plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skill ID_STD'
+		dataType: string
+		lineageTag: 2985df80-ce75-461f-acd3-9577689dee8c
+		summarizeBy: none
+		sourceColumn: Skill ID_STD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel_ID_STD
+		dataType: string
+		lineageTag: 3f9f5b39-9d91-4879-93cf-b621f3a17963
+		summarizeBy: none
+		sourceColumn: Channel_ID_STD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_Capacity_Plan_to_Skills = m
+		mode: import
+		source =
+				let
+				    Source =
+				        Excel.Workbook(
+				            File.Contents("C:\Users\Temp\Downloads\CS Data Analyst.xlsx"),
+				            null,
+				            true
+				        ),
+				    #"Capacity Plan to Skills_Sheet" =
+				        Source{[Item="Capacity Plan to Skills", Kind="Sheet"]}[Data],
+				
+				    // 1. Promoted headers
+				    #"Promoted Headers" =
+				        Table.PromoteHeaders(
+				            #"Capacity Plan to Skills_Sheet",
+				            [PromoteAllScalars = true]
+				        ),
+				
+				    // 2. Split multiple Skill IDs into rows
+				    #"Split Skills to Rows" =
+				        Table.TransformColumns(
+				            #"Promoted Headers",
+				            {{"SKILLSET_NAME", Splitter.SplitTextByDelimiter(",", QuoteStyle.Csv), type list}}
+				        ),
+				
+				    // 3. Expanded Skill IDs into individual rows
+				    #"Expanded Skills" =
+				        Table.ExpandListColumn(
+				            #"Split Skills to Rows",
+				            "SKILLSET_NAME"
+				        ),
+				
+				    // 4. Trim and normalize Skill ID text
+				    #"Normalized Skill Text" =
+				        Table.TransformColumns(
+				            #"Expanded Skills",
+				            {{"SKILLSET_NAME", each Text.Upper(Text.Trim(_)), type text}}
+				        ),
+				
+				    // 5. Standardized Skill ID (Language + Region using ISO alpha-3)
+				    #"Standardized Skill ID" =
+				        Table.AddColumn(
+				            #"Normalized Skill Text",
+				            "Skill ID_STD",
+				            each
+				                let
+				                    v = [SKILLSET_NAME],
+				                    regionFromEN = Text.AfterDelimiter(v, "EN_")
+				                in
+				                    if v = "JA" or v = "JA_JP" then "JA_JPN"
+				                    else if v = "KO" or v = "KO_KR" then "KO_KOR"
+				                    else if v = "MS_MY" then "MS_MYS"
+				                    else if v = "TL_PH" then "TL_PHL"
+				                    else if v = "LA_EN" or v = "EN_LATAM" then "EN_LAT"
+				                    else if Text.EndsWith(v, "_EN") then
+				                        "EN_" &
+				                        (
+				                            if Text.BeforeDelimiter(v, "_EN") = "US" then "USA"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "GB" then "GBR"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "CA" then "CAN"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "INDIA" then "IND"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "ASIA" then "ASI"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "LATAM" then "LAT"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "MEA" then "MEA"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "WEU" then "WEU"
+				                            else if Text.BeforeDelimiter(v, "_EN") = "EEU" then "EEU"
+				                            else Text.BeforeDelimiter(v, "_EN")
+				                        )
+				                    else if Text.StartsWith(v, "EN_") then
+				                        "EN_" &
+				                        (
+				                            if regionFromEN = "US" then "USA"
+				                            else if regionFromEN = "GB" then "GBR"
+				                            else if regionFromEN = "CA" then "CAN"
+				                            else if regionFromEN = "INDIA" then "IND"
+				                            else if regionFromEN = "ASIA" then "ASI"
+				                            else if regionFromEN = "LATAM" then "LAT"
+				                            else if regionFromEN = "MEA" then "MEA"
+				                            else if regionFromEN = "WEU" then "WEU"
+				                            else if regionFromEN = "EEU" then "EEU"
+				                            else regionFromEN
+				                        )
+				                    else v,
+				            type text
+				        ),
+				
+				    // 6. Remove raw Skill ID column
+				    #"Removed Original Skill Column" =
+				        Table.RemoveColumns(
+				            #"Standardized Skill ID",
+				            {"SKILLSET_NAME"}
+				        ),
+				
+				    // 7. Remove duplicate Capacity Plan and Skill combinations
+				    #"Removed Duplicates" =
+				        Table.Distinct(
+				            #"Removed Original Skill Column",
+				            {"Capacity Plan", "Skill ID_STD"}
+				        ),
+				
+				    // 8. Standardized data types
+				    #"Changed Type" =
+				        Table.TransformColumnTypes(
+				            #"Removed Duplicates",
+				            {
+				                {"Capacity Plan", type text},
+				                {"Skill ID_STD", type text}
+				            }
+				        ),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Changed Type", "Merged", each Text.Combine({"Voice | ", [Skill ID_STD]}), type text),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Merged Column",{{"Merged", "Channel_ID_STD"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
